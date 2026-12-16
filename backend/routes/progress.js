@@ -284,8 +284,6 @@ async function getLastAccepted(questionSlug) {
 
   const submissions = result.data.submissionList.submissions ?? [];
 
-  console.log("result:", result.data.submissionList);
-
   const accepted = submissions.find(function (submission) {
     return submission.statusDisplay === "Accepted";
   });

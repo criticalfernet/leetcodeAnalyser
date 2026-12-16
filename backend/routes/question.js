@@ -22,6 +22,7 @@ const query = `
         title
         titleSlug
         difficulty
+        stats
         topicTags {
             name
             slug
@@ -182,6 +183,17 @@ async function seedTopic(topic) {
 }
 
 async function seedQuestion(question) {
+  const stats = typeof question.stats === "string"
+    ? JSON.parse(question.stats)
+    : question.stats;
+
+  const totalAccepted = Number(stats?.totalAcceptedRaw);
+  const totalSubmission = Number(stats?.totalSubmissionRaw);
+
+  if (!Number.isFinite(totalAccepted) || !Number.isFinite(totalSubmission)) {
+    console.log(question.titleSlug, question.stats);
+  }
+
   const savedQuestion = await prisma.question.upsert({
     where: {
       frontendId: Number(question.questionFrontendId),
@@ -192,6 +204,8 @@ async function seedQuestion(question) {
       title: question.title,
       titleSlug: question.titleSlug,
       difficulty: question.difficulty,
+      totalAccepted : Number.isFinite(totalAccepted) ? totalAccepted : -1,
+      totalSubmission : Number.isFinite(totalSubmission) ? totalSubmission : -1,
     },
   });
 

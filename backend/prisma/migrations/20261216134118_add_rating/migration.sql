@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Question" ADD COLUMN     "rating" INTEGER NOT NULL DEFAULT -1,
+ADD COLUMN     "totalAccepted" INTEGER NOT NULL DEFAULT -1,
+ADD COLUMN     "totalSubmission" INTEGER NOT NULL DEFAULT -1;

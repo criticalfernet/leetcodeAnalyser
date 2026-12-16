@@ -13,6 +13,9 @@ model Question {
   title      String
   titleSlug  String                 @unique
   difficulty String
+  totalAccepted Int @default(-1)
+  totalSubmission Int @default(-1)
+  rating Int @default(-1)
   topics     Topic[]
   progress   UserQuestionProgress[]
 }

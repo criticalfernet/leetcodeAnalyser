@@ -8,7 +8,8 @@
     "dev": "concurrently \"npm run frontent\" \"npm run dev --prefix backend\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "concurrently \"npm run frontent\" \"npm run start --prefix backend\""
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

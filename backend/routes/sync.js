@@ -1,5 +1,6 @@
 import express from "express";
 import { PrismaClient } from "@prisma/client";
+import syncRatingsFromCLIST from "./rating.js";
 import {
   fetchQuestionCount,
   fetchAllQuestions,
@@ -25,11 +26,14 @@ router.get("/", async (req, res) => {
 
     const result = await fetchAllQuestions(seededCount);
 
+    const ratings = await syncRatings();
+
     res.json({
       synced: true,
       seeded: result.questions.length,
       total: result.totalNum,
-       message: "Database synced successfully",
+      ratings,
+      message: "Database synced successfully",
     });
   } catch (error) {
     console.error(error);
