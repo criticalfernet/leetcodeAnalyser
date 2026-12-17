@@ -15,6 +15,12 @@ const difficultyStyles: Record<string, string> = {
   Hard: "bg-rose-500/20 text-rose-300 border-rose-500/40",
 };
 
+const difficultyStylesRating: Record<string, string> = {
+  Easy: "text-teal-400",
+  Medium: "text-amber-400",
+  Hard: "text-rose-400",
+};
+
 function QuestionItem({ question, selected, done, onSelect }: Props) {
 
   return (
@@ -84,6 +90,12 @@ function Right({ question, done }: RightProp) {
         }`}
     >
       {question.difficulty}
+    </span>
+
+    <span
+      className={`text-xs font-semibold ${difficultyStylesRating[question.difficulty] || "text-slate-300" }`}
+    >
+      {question.rating === -1 ? "N/A" : question.rating}
     </span>
 
     {done && (

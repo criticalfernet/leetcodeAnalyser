@@ -3,13 +3,15 @@ import { useLocation, useNavigate } from "react-router-dom";
 import type { Question } from "./types";
 import { getProgressTopic, getQuestions, markQuestionDone } from "./api";
 import QuestionItem from "./components/QuestionItem";
-import { ArrowLeft, CheckCircle2, Award } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Award, ArrowDownWideNarrow, ArrowUpWideNarrow } from "lucide-react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recharts";
 import './styles/topicPage.css'
 
 interface Props {
   scores: Record<string, number>;
 }
+
+type SortOption = "question-Id" | "rating";
 
 export default function TopicPage({ scores }: Props) {
   const location = useLocation();
@@ -22,6 +24,9 @@ export default function TopicPage({ scores }: Props) {
   const [refresh, setRefresh] = useState(0);
   const [difficultyFilter, setDifficultyFilter] = useState<"All" | "Easy" | "Medium" | "Hard">("All");
   const [search, setSearch] = useState("");
+  const [hideCompleted, setHideCompleted] = useState(false);
+  const [sortOption, setsortOption] = useState<SortOption>("question-Id");
+  const [descOption, setdescOption] = useState(false);
 
   function selectQuestion(id: number) {
     setSelected((prev) => {
@@ -69,8 +74,24 @@ export default function TopicPage({ scores }: Props) {
     const matchesSearch = question.title.toLowerCase().includes(search.toLowerCase()) ||
       question.frontendId.toString() === search.trim();
 
-    return matchesDifficulty && matchesSearch;
+    const matchesCompletion = !hideCompleted || !done.has(question.frontendId);
+    return matchesDifficulty && matchesSearch && matchesCompletion;
   });
+
+  filteredQuestions.sort((a,b) => {
+    switch (sortOption) {
+      case "question-Id":
+        return Number(a.frontendId) - Number(b.frontendId);
+
+      case "rating":
+        return a.rating - b.rating;
+
+      default:
+        return 0;
+    }
+  })
+
+  if(descOption) filteredQuestions.reverse();
 
   return (
     <div className="main-container-outer">
@@ -168,7 +189,7 @@ export default function TopicPage({ scores }: Props) {
 
 
         <div className="space-y-3">
-          <Top filter={difficultyFilter} onFilterChange={setDifficultyFilter} search={search} onSearchChange={setSearch} />
+          <Top filter={difficultyFilter} onFilterChange={setDifficultyFilter} search={search} onSearchChange={setSearch} hideCompleted={hideCompleted} onHideCompletedChange={setHideCompleted} sortOption={sortOption} onSortChange={setsortOption} desc={descOption} onDescChange={setdescOption}/>
 
           <ul className="space-y-2">
             {filteredQuestions.map((question) => (
@@ -237,9 +258,135 @@ interface TopProps {
   onFilterChange: (difficulty: "All" | "Easy" | "Medium" | "Hard") => void;
   search: string;
   onSearchChange: (search: string) => void;
+  hideCompleted: boolean;
+  onHideCompletedChange: (value: boolean) => void;
+  sortOption: SortOption;
+  onSortChange: (value: SortOption) => void;
+  desc: boolean;
+  onDescChange:  (value: boolean) => void;
 }
 
-function Top({ filter, onFilterChange, search, onSearchChange }: TopProps) {
+function FilterDoneCheckBox({hideCompleted, onHideCompletedChange} : {hideCompleted:boolean, onHideCompletedChange: (value: boolean) => void}) {
+  return (
+  <label
+    className={`
+      flex items-center gap-2 px-3 py-1.5 rounded-lg border
+      cursor-pointer select-none whitespace-nowrap mr-2
+      transition-all duration-100
+      ${hideCompleted
+        ? "text-orange-200 border-orange-400/60 bg-orange-700/20"
+        : "text-stone-400 border-orange-300/20 bg-orange-950/20 hover:text-orange-200 hover:bg-orange-900/30"
+      }
+    `}
+  >
+    <input
+      type="checkbox"
+      checked={hideCompleted}
+      onChange={(e) => onHideCompletedChange(e.target.checked)}
+      className="sr-only"
+    />
+
+    <span className={`
+      flex items-center justify-center w-4 h-4 rounded border
+      transition-all duration-200
+      ${hideCompleted
+        ? "bg-orange-600/50 border-orange-400/70 text-orange-100"
+        : "bg-transparent border-orange-300/40"
+      }
+    `}>
+      {hideCompleted && (
+        <svg viewBox="0 0 20 20" fill="none" className="w-3 h-3">
+          <path
+            d="M4 10l4 4 8-8"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </span>
+
+    <span className="text-xs font-semibold">Hide Solved</span>
+  </label>
+  )
+}
+
+interface sortQuestionsMenuProps {
+  sortOption: SortOption;
+  onSortChange: (value: SortOption) => void;
+  desc: boolean;
+  onDescChange: (value: boolean) => void;
+}
+
+function SortQuestionsMenu({
+  sortOption,
+  onSortChange,
+  desc,
+  onDescChange
+}: sortQuestionsMenuProps) {
+  const options: Array<{ value: SortOption; label: string }> = [
+    { value: "question-Id", label: "Question Id" },
+    { value: "rating", label: "Rating" },
+  ];
+
+  return (
+      <div className="relative flex items-center rounded-lg border border-slate-700/50 bg-slate-800/50 p-1">
+        <div
+          className={`
+            absolute top-1 bottom-1 left-1 w-24
+            rounded-md border-2 border-indigo-800/40 bg-indigo-700/25
+            transition-transform duration-200 ease-in-out
+            ${sortOption === "rating" ? "translate-x-full" : "translate-x-0"}
+          `}
+        />
+
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={`
+              relative z-10 w-24 px-3 py-1.5 text-center
+              text-xs font-semibold cursor-pointer whitespace-nowrap
+              transition-colors duration-300
+              ${sortOption === option.value
+                ? "text-indigo-200"
+                : "text-slate-400 hover:text-slate-200"
+              }
+            `}
+          >
+            <input
+              type="radio"
+              name="question-sort"
+              value={option.value}
+              checked={sortOption === option.value}
+              onChange={() => onSortChange(option.value)}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
+
+      <span className="h-6 w-px bg-slate-600/50 mx-1" />
+
+      <button
+        type="button"
+        onClick={() => onDescChange(!desc)}
+        className="p-2 rounded-lg text-slate-300 hover:text-white transition-all duration-100"
+      >
+        {desc ? (
+          <ArrowDownWideNarrow size={18} />
+        ) : (
+          <ArrowUpWideNarrow size={18} />
+        )}
+      </button>
+    </div>
+  );
+}
+
+
+
+function Top({ filter, onFilterChange, search, onSearchChange, hideCompleted, onHideCompletedChange, 
+  sortOption, onSortChange, desc, onDescChange }: TopProps) {
   const options: Array<"All" | "Easy" | "Medium" | "Hard"> = ["All", "Easy", "Medium", "Hard"];
 
   const styles = {
@@ -268,9 +415,13 @@ function Top({ filter, onFilterChange, search, onSearchChange }: TopProps) {
           onChange={(e) => onSearchChange(e.target.value)}
           className="question-search"
         />
+
+        <SortQuestionsMenu sortOption={sortOption} onSortChange={onSortChange} desc={desc} onDescChange={onDescChange}/>
       </div>
 
       <div className="flex items-center gap-2">
+        <FilterDoneCheckBox hideCompleted={hideCompleted} onHideCompletedChange={onHideCompletedChange}/>
+
         {options.map((level) => {
           const isActive = filter === level;
           return (

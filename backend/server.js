@@ -7,6 +7,7 @@ import questionRouter from "./routes/question.js";
 import seededRouter from "./routes/seeded.js";
 import syncRouter from "./routes/sync.js";
 import progressRouter from "./routes/progress.js";
+import sessionRouter from "./routes/sync-session.js";
 
 config();
 
@@ -21,5 +22,6 @@ app.use("/api/questions", questionRouter);
 app.use("/api/seeded", seededRouter);
 app.use("/api/sync", syncRouter);
 app.use("/api/progress", progressRouter);
+app.use("/api/session", sessionRouter);
 
 app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));

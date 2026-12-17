@@ -10,6 +10,7 @@ export interface Question {
     title : string;
     titleSlug : string;
     difficulty : "Medium" | "Easy" | "Hard";
+    rating : number;
 }
 
 export interface Progress {
