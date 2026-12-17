@@ -110,13 +110,13 @@ I used an exponential decay with a half-life of 30 days.
 
 For a solved question:
 
-\[
-D(t)=2^{-\frac{t}{30}}
-\]
+$$
+D(t) = 2^{-\frac{t}{30}}
+$$
 
 Where:
 
-- \(t\) is the number of days since the question was last solved.
+- $t$ is the number of days since the question was last solved.
 
 
 The important distinction is that every solved question contributes independently.
@@ -132,13 +132,13 @@ ALGO Compass uses CLIST problem ratings when available to estimate question diff
 
 The rating is clamped to a range of 800–2500 and converted into a weight:
 
-\[
+$$
 R(q)=1+4\left(
 \frac{\operatorname{clamp}(r,800,2500)-800}{1700}
 \right)^{1.2}
-\]
+$$
 
-Where \(r\) is the problem's rating.
+Where $r$ is the problem's rating.
 
 The resulting weight ranges from 1 to 5.
 
@@ -148,24 +148,24 @@ If a problem does not have an available CLIST rating, a difficulty-based fallbac
 
 Each solved question contributes its decayed freshness multiplied by its difficulty/rating weight.
 
-For a topic \(T\):
+For a topic $T$:
 
-\[
+$$
 F(T)=\sum_{q\in S_T}D(t_q)\cdot R(q)
-\]
+$$
 
 Where:
 
-- \(S_T\) is the set of solved questions belonging to topic \(T\).
-- \(D(t_q)\) is the recency decay.
-- \(R(q)\) is the question's difficulty/rating weight.
+- $S_T$ is the set of solved questions belonging to topic \(T\).
+- $D(t_q)$ is the recency decay.
+- $R(q)$ is the question's difficulty/rating weight.
 
 
 The resulting practice-priority score is:
 
-\[
+$$
 P(T)=1-freshness
-\]
+$$
 
 A higher score indicates that the topic deserves more attention.
 
@@ -193,7 +193,8 @@ ALGO Compass uses multiple external data sources, each serving a different purpo
 ### LeetCode GraphQL API
 
 LeetCode's unofficial GraphQL API is used to retrieve the problem catalogue and submission history.
->[!WARNING] LeetCode's GraphQL API is unofficial and may change.
+
+**NOTE:** LeetCode's GraphQL API is unofficial and may change.
 
 The backend communicates with:
 
