@@ -134,7 +134,7 @@ The rating is clamped to a range of 800–2500 and converted into a weight:
 
 $$
 R(q)=1+4\left(
-\frac{\operatorname{clamp}(r,800,2500)-800}{1700}
+\frac{\min(2500,\max(800,r))-800}{1700}
 \right)^{1.2}
 $$
 
